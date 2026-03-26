@@ -1,10 +1,18 @@
+using Api.Behaviors;
+using Api.Data;
 using Api.Endpoints;
-using Api.Queries;
+using Api.Exceptions;
 using Swashbuckle.AspNetCore.SwaggerUI;
+using MediatR;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddScoped<IPersonQueries, PersonQueries>();
+
+builder.Services.AddSingleton<IPersonRepository, InMemoryPersonRepository>();
 builder.Services.AddMediatR(cfg => { cfg.RegisterServicesFromAssembly(typeof(Program).Assembly); });
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddValidation();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
 {
     document.Info = new()
@@ -30,5 +38,6 @@ app.UseSwaggerUI(s =>
 });
 
 app.UseHttpsRedirection();
+app.UseExceptionHandler();
 app.MapEndpoints();
 await app.RunAsync();

@@ -1,14 +1,15 @@
-﻿using Api.Commands;
+using Api.Commands;
+using Api.Data;
+using Api.Models;
 using MediatR;
-using OperationResult;
 
 namespace Api.Handlers
 {
-    public class CreatePersonCommandHandler : IRequestHandler<CreatePersonCommand, Result>
+    public class CreatePersonCommandHandler(IPersonRepository repository) : IRequestHandler<CreatePersonCommand, PersonModel>
     {
-        public Task<Result> Handle(CreatePersonCommand request, CancellationToken cancellationToken)
+        public Task<PersonModel> Handle(CreatePersonCommand request, CancellationToken cancellationToken)
         {
-            return Result.Success();
+            return repository.CreateAsync(request.Nome, request.Idade, request.Email, cancellationToken);
         }
     }
 }
